@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Eco das Cores</title>
+    <style>
+        :root {
+            --bg-color: #0f1016;
+            --panel-bg: #1a1c29;
+            --accent: #6c5ce7;
+            --text: #dfe6e9;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: var(--panel-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        p {
+            font-size: 0.9rem;
+            color: #b2bec3;
+            margin-bottom: 1.5rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 1.5rem auto;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.3rem;
+        }
+
+        label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .win-message {
+            margin-top: 1rem;
+            font-size: 1rem;
+            color: #00b894;
+            font-weight: bold;
+            min-height: 1.5rem;
+        }
+
+        button {
+            margin-top: 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>O Eco das Cores</h1>
+        <p>Ajuste os seletores para harmonizar a frequência visual e encontrar o tom original do espectro.</p>
+        
+        <div class="canvas-container">
+            <canvas id="puzzleCanvas" width="300" height="300"></canvas>
+        </div>
+
+        <div class="controls">
+            <div class="slider-group">
+                <label for="hueSlider">Matiz (Espectro)</label>
+                <input type="range" id="hueSlider" min="0" max="360" value="0">
+            </div>
+            <div class="slider-group">
+                <label for="freqSlider">Frequência da Onda</label>
+                <input type="range" id="freqSlider" min="1" max="10" value="1">
+            </div>
+            <div class="slider-group">
+                <label for="satSlider">Saturação / Pulso</label>
+                <input type="range" id="satSlider" min="10" max="100" value="50">
+            </div>
+        </div>
+
+        <div class="win-message" id="winMessage"></div>
+        <button id="restartBtn">Gerar Novo Desafio</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('puzzleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const hueSlider = document.getElementById('hueSlider');
+        const freqSlider = document.getElementById('freqSlider');
+        const satSlider = document.getElementById('satSlider');
+        const winMessage = document.getElementById('winMessage');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // Valores-alvo gerados aleatoriamente
+        let targetHue = 0;
+        let targetFreq = 0;
+        let targetSat = 0;
+        let isWon = false;
+
+        function initGame() {
+            isWon = false;
+            winMessage.textContent = '';
+            
+            // Define alvos aleatórios (com tolerância visual)
+            targetHue = Math.floor(Math.random() * 350) + 10;
+            targetFreq = Math.floor(Math.random() * 8) + 2;
+            targetSat = Math.floor(Math.random() * 60) + 30;
+
+            // Embaralha os seletores para longe da resposta
+            hueSlider.value = (targetHue + 150) % 360;
+            freqSlider.value = Math.max(1, (targetFreq + 5) % 10);
+            satSlider.value = (targetSat + 40) % 100;
+
+            draw();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const currentHue = parseInt(hueSlider.value);
+            const currentFreq = parseInt(freqSlider.value);
+            const currentSat = parseInt(satSlider.value);
+
+            // Desenha ondas sinestésicas baseadas nos valores dos sliders
+            ctx.beginPath();
+            ctx.lineWidth = 3;
+
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.strokeStyle = `hsla(${currentHue + (i * 20)}, ${currentSat}%, 60%, 0.7)`;
+                
+                for (let x = 0; x < canvas.width; x++) {
+                    let y = canvas.height / 2 + 
+                            Math.sin((x * currentFreq * 0.02) + (i * 0.5)) * (currentSat * 0.8);
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+
+            checkWinCondition(currentHue, currentFreq, currentSat);
+        }
+
+        function checkWinCondition(h, f, s) {
+            if (isWon) return;
+
+            // Margem de tolerância aceitável
+            const hueDiff = Math.abs(h - targetHue);
+            const freqDiff = Math.abs(f - targetFreq);
+            const satDiff = Math.abs(s - targetSat);
+
+            if (hueDiff <= 5 && freqDiff === 0 && satDiff <= 8) {
+                isWon = true;
+                winMessage.textContent = '✨ Sincronização Concluída! Perfeito.';
+                ctx.fillStyle = `hsla(${targetHue}, ${targetSat}%, 50%, 0.2)`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        [hueSlider, freqSlider, satSlider].forEach(slider => {
+            slider.addEventListener('input', draw);
+        });
+
+        restartBtn.addEventListener('click', initGame);
+
+        // Inicializa na carga
+        initGame();
+    </script>
+</body>
+</html>
